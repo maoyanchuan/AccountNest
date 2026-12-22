@@ -8,7 +8,7 @@ from typing import Any
 
 import pyotp
 from cryptography.fernet import Fernet, InvalidToken
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from itsdangerous import BadSignature, URLSafeSerializer
@@ -202,7 +202,7 @@ def export_accounts(request: Request):
 
 
 @app.post("/api/import")
-def import_accounts(payload: Any, request: Request):
+def import_accounts(request: Request, payload: Any = Body(...)):
     authenticated(request)
     items = payload.get("accounts", []) if isinstance(payload, dict) else payload
     if not isinstance(items, list):
