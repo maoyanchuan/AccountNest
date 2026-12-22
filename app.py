@@ -66,6 +66,16 @@ def dec(value: str) -> str:
         return ""
 
 
+def normalize_totp_secret(value: str) -> str:
+    value = (value or "").strip()
+    if value.lower().startswith("otpauth://"):
+        try:
+            return pyotp.parse_uri(value).secret
+        except Exception:
+            return value
+    return value
+
+
 def authenticated(request: Request):
     token = request.cookies.get("accountnest_session")
     if not token:
@@ -130,7 +140,7 @@ def account_dict(row: sqlite3.Row, reveal: bool = False):
         "updated_at": row["updated_at"],
     }
     if reveal:
-        secret = dec(row["totp_secret"])
+        secret = normalize_totp_secret(dec(row["totp_secret"]))
         data.update({
             "password": dec(row["password"]), "totp_secret": secret,
             "totp_code": pyotp.TOTP(secret).now() if secret else "",
