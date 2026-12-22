@@ -4,6 +4,7 @@ import secrets
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 import pyotp
 from cryptography.fernet import Fernet, InvalidToken
@@ -201,9 +202,9 @@ def export_accounts(request: Request):
 
 
 @app.post("/api/import")
-def import_accounts(payload: dict, request: Request):
+def import_accounts(payload: Any, request: Request):
     authenticated(request)
-    items = payload.get("accounts", payload if isinstance(payload, list) else [])
+    items = payload.get("accounts", []) if isinstance(payload, dict) else payload
     if not isinstance(items, list):
         raise HTTPException(status_code=400, detail="JSON 中没有 accounts 数组")
     count = 0
